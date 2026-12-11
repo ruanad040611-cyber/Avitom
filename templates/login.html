@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#20364C">
+    <title>Entrar | Avitom</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}">
+</head>
+<body class="auth-page">
+    <a class="brand auth-brand" href="/"><span class="brand-mark">A</span>avitom</a>
+    <main class="auth-card">
+        <a class="back-link" href="/">← Voltar ao início</a>
+        <span class="eyebrow">Que bom ter você de volta</span>
+        <h1>Entrar na sua conta</h1>
+        <p class="form-intro">Acesse seu espaço e acompanhe as novidades.</p>
+        <form action="/login" method="POST" class="stack-form">
+            <label for="nome_loga">Nome de usuário</label>
+            <input id="nome_loga" type="text" name="nome_loga" autocomplete="username" placeholder="Seu nome de usuário" required>
+            <label for="senha_loga">Senha</label>
+            <input id="senha_loga" type="password" name="senha_loga" autocomplete="current-password" placeholder="Sua senha" required>
+            <button class="button button-primary submit-button" type="submit">Entrar</button>
+            {% if mensagem_loga %}<p class="form-message" role="alert">{{ mensagem_loga }}</p>{% endif %}
+        </form>
+        <p class="auth-switch">Ainda não tem conta? <a href="/cadastro">Cadastre-se</a></p>
+    </main>
+</body>
+</html>

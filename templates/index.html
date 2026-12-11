@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#20364C">
+    <title>{{ titulo }} | Avitom</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}">
+</head>
+<body class="home-page">
+    <header class="site-header">
+        <a class="brand" href="/" aria-label="Avitom, página inicial"><span class="brand-mark">A</span>avitom</a>
+        <nav class="header-actions" aria-label="Acesso à conta">
+            <a class="button button-quiet" href="/login">Entrar</a>
+            <a class="button button-primary" href="/cadastro">Criar conta</a>
+        </nav>
+    </header>
+    <main class="hero">
+        <div class="hero-copy">
+            <span class="eyebrow">Seu espaço para compartilhar</span>
+            <h1>Ideias, momentos<br>e histórias <span>em um só lugar.</span></h1>
+            <p>Conecte-se com pessoas, descubra publicações e compartilhe aquilo que faz parte do seu dia.</p>
+            <div class="hero-actions">
+                <a class="button button-primary button-large" href="/cadastro">Começar agora <span aria-hidden="true">→</span></a>
+                <a class="text-link" href="/login">Já tenho uma conta</a>
+            </div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+            <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div>
+            <div class="art-card art-card-back"><span class="art-dot"></span><span class="art-line"></span><span class="art-line short"></span></div>
+            <div class="art-card art-card-front"><div class="art-photo"><span>AV</span></div><div class="art-card-content"><span class="art-line"></span><span class="art-line short"></span></div><div class="art-heart">♥</div></div>
+            <div class="art-bubble">✦</div>
+        </div>
+    </main>
+    <footer class="site-footer"><span>Avitom</span><span>Compartilhe o que importa.</span></footer>
+</body>
+</html>

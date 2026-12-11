@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#20364C">
+    <title>Criar conta | Avitom</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}">
+</head>
+<body class="auth-page">
+    <a class="brand auth-brand" href="/"><span class="brand-mark">A</span>avitom</a>
+    <main class="auth-card">
+        <a class="back-link" href="/">← Voltar ao início</a>
+        <span class="eyebrow">Faça parte da comunidade</span>
+        <h1>Crie sua conta</h1>
+        <p class="form-intro">É rápido. Escolha seus dados para começar.</p>
+        <form action="/cadastro" method="post" class="stack-form">
+            <label for="nome">Nome de usuário</label>
+            <input id="nome" type="text" name="nome" autocomplete="username" placeholder="Como você quer ser chamado?" required>
+            <label for="senha">Senha</label>
+            <input id="senha" type="password" name="senha" autocomplete="new-password" placeholder="Crie uma senha" required>
+            <button class="button button-primary submit-button" type="submit">Criar conta</button>
+            {% if mensagem %}<p class="form-message" role="alert">{{ mensagem }}</p>{% endif %}
+        </form>
+        <p class="auth-switch">Já tem uma conta? <a href="/login">Entre aqui</a></p>
+    </main>
+</body>
+</html>

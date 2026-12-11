@@ -1,0 +1,171 @@
+from fastapi import FastAPI, Request
+from fastapi.templating import Jinja2Templates
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import RedirectResponse
+from fastapi import File, UploadFile
+from starlette.middleware.sessions import SessionMiddleware
+import mysql.connector
+import os
+from pathlib import Path
+from uuid import uuid4
+conexao = mysql.connector.connect(
+    host="localhost",
+    user="root",
+    password="Ruan0406@",
+    database="Avitom"
+)
+cursor = conexao.cursor()
+app = FastAPI()
+app.add_middleware(
+    SessionMiddleware,
+    secret_key="123"
+)
+templates = Jinja2Templates(directory="templates")
+app.mount("/static", StaticFiles(directory="static"), name="static")
+@app.api_route("/", methods=["GET", "POST"])
+
+async def home(request: Request):
+    return templates.TemplateResponse(
+    request=request,
+    name="index.html",
+        context={
+            "titulo": "Hello World",
+            "mensagem": "FastAPI"
+        },
+    )
+@app.api_route("/cadastro", methods=["GET", "POST"])
+async def cadastra(request: Request):
+    nome = None
+    senha = None
+    mensagem = None
+    if request.method == "POST":
+        formulario = await request.form()
+        nome = formulario.get("nome")
+        senha = formulario.get("senha")
+        cursor.execute("SELECT * FROM usuarios WHERE nome = %s", (nome,))
+        revisao_cadastro = cursor.fetchone()
+        if revisao_cadastro:
+            mensagem = "Nome já existente"
+        else:
+            cursor.execute("INSERT INTO usuarios (nome, senha) VALUES (%s, %s)", (nome, senha),)
+            conexao.commit()
+            os.mkdir(f"static/{nome}")    
+    return templates.TemplateResponse(
+        request=request,
+        name="cadastro.html",
+            context={
+                "nome": nome,
+                "senha": senha,
+                "mensagem": mensagem
+            },
+    )
+@app.api_route("/login", methods=["GET", "POST"])
+async def login(request: Request):
+    nome_loga = None
+    senha_loga = None
+    mensagem_loga = None
+    if request.method == "POST":
+        formulario = await request.form()
+        nome_loga = formulario.get("nome_loga")
+        senha_loga = formulario.get("senha_loga")
+        cursor.execute("SELECT id FROM usuarios WHERE nome = %s AND senha = %s", (nome_loga, senha_loga))
+        verificacao_loga = cursor.fetchone()
+        if verificacao_loga:
+            request.session["usuario"] = nome_loga
+            request.session["id"] = verificacao_loga[0]
+            return RedirectResponse(url=request.url_for("perfil"), status_code=303)
+        else:
+            mensagem_loga = "Conta não encontrada"
+    return templates.TemplateResponse(
+        request=request,
+        name="login.html",
+            context={
+                "nome_loga": nome_loga,
+                "senha_loga": senha_loga,
+                "mensagem_loga": mensagem_loga
+            },
+    )
+@app.api_route("/perfil", methods=["GET", "POST"])
+async def perfil(request: Request, arquivo: UploadFile | None = File(None)):
+    usuario = request.session.get("usuario")
+    usuario_id = request.session.get("id")
+    if not usuario_id:
+        return RedirectResponse(url=request.url_for("login"), status_code=303)
+
+    pasta = f"static/{usuario}"
+    os.makedirs(pasta, exist_ok=True)
+    if request.method == "POST":
+        formulario = await request.form()
+        acao = formulario.get("acao")
+
+        if acao == "curtir":
+            post_id = formulario.get("post_id")
+            if post_id and post_id.isdigit():
+                cursor.execute(
+                    "UPDATE posts SET curtidas = curtidas + 1 WHERE id_posts = %s",
+                    (int(post_id),),
+                )
+                conexao.commit()
+        elif acao == "comentar":
+            post_id = formulario.get("post_id")
+            comentario = (formulario.get("comentario") or "").strip()
+            if post_id and post_id.isdigit() and comentario:
+                cursor.execute(
+                    "SELECT comentarios FROM posts WHERE id_posts = %s",
+                    (int(post_id),),
+                )
+                post = cursor.fetchone()
+                if post:
+                    comentarios = post[0] or ""
+                    comentario = comentario.replace("\r", " ").replace("\n", " ")
+                    novo_comentario = f"{usuario}: {comentario}"
+                    comentarios = f"{comentarios}\n{novo_comentario}" if comentarios else novo_comentario
+                    cursor.execute(
+                        "UPDATE posts SET comentarios = %s WHERE id_posts = %s",
+                        (comentarios, int(post_id)),
+                    )
+                    conexao.commit()
+        elif arquivo and arquivo.filename:
+            extensao = Path(arquivo.filename).suffix.lower()
+            if extensao in {".jpg", ".jpeg", ".png", ".gif", ".webp"}:
+                nome_arquivo = f"{uuid4().hex}{extensao}"
+                conteudo = await arquivo.read()
+                if conteudo:
+                    with open(os.path.join(pasta, nome_arquivo), "wb") as destino:
+                        destino.write(conteudo)
+                    cursor.execute(
+                        "INSERT INTO posts (usuario_id, nome_arquivo, comentarios) VALUES (%s, %s, %s)",
+                        (usuario_id, nome_arquivo, None),
+                    )
+                    conexao.commit()
+        return RedirectResponse(url=request.url_for("perfil"), status_code=303)
+
+    cursor.execute("SELECT SUM(seguidores) FROM funcoes WHERE usuario_id = %s", (usuario_id,))
+    resultado_seguidores = cursor.fetchone()
+    cursor.execute("SELECT SUM(seguindo) FROM funcoes WHERE usuario_id = %s", (usuario_id,))
+    resultado_seguindo = cursor.fetchone()
+    cursor.execute(
+        "SELECT posts.id_posts, usuarios.nome, posts.nome_arquivo, posts.curtidas, posts.comentarios "
+        "FROM posts JOIN usuarios ON usuarios.id = posts.usuario_id ORDER BY posts.id_posts DESC"
+    )
+    posts = []
+    for post_id, autor, nome_arquivo, curtidas, comentarios in cursor.fetchall():
+        posts.append({
+            "id": post_id,
+            "autor": autor,
+            "imagem": f"/static/{autor}/{nome_arquivo}",
+            "curtidas": curtidas,
+            "comentarios": (comentarios or "").splitlines(),
+        })
+    return templates.TemplateResponse(
+        request=request,
+        name="perfil.html",
+            context={
+                "arquivos": [post["imagem"] for post in posts],
+                "posts": posts,
+                "nome_user": usuario,
+                "seguidores": resultado_seguidores[0],
+                "seguindo": resultado_seguindo[0]
+            },
+    )
+

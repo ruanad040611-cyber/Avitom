@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#20364C">
+    {% if nome_user %}<title>Perfil de {{ nome_user }} | Avitom</title>{% else %}<title>Perfil | Avitom</title>{% endif %}
+    <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}">
+</head>
+<body class="profile-page">
+    <header class="site-header profile-header">
+        <a class="brand" href="/"><span class="brand-mark">A</span>avitom</a>
+        <nav class="header-actions" aria-label="Navegação principal">
+            <a class="button button-quiet" href="/">Início</a>
+            <span class="user-chip"><span class="avatar">{{ nome_user[0]|upper if nome_user else 'A' }}</span>{{ nome_user }}</span>
+        </nav>
+    </header>
+    <main class="profile-layout">
+        <aside class="profile-sidebar">
+            <section class="profile-card">
+                <div class="profile-cover"></div>
+                <div class="profile-info">
+                    <div class="profile-avatar">{{ nome_user[0]|upper if nome_user else 'A' }}</div>
+                    <h1>{{ nome_user }}</h1>
+                    <p class="muted">Sua comunidade começa aqui.</p>
+                    <div class="stats-row">
+                        <div><strong>{{ seguidores or 0 }}</strong><span>Seguidores</span></div>
+                        <div><strong>{{ seguindo or 0 }}</strong><span>Seguindo</span></div>
+                    </div>
+                </div>
+            </section>
+            <section class="upload-card">
+                <h2>Compartilhe um momento</h2>
+                <p class="muted">Publique uma imagem para sua comunidade.</p>
+                <form action="/perfil" method="POST" enctype="multipart/form-data" class="upload-form">
+                    <label class="file-picker" for="arquivo"><span aria-hidden="true">＋</span><span>Escolher uma imagem</span></label>
+                    <input id="arquivo" type="file" name="arquivo" accept="image/jpeg,image/png,image/gif,image/webp" required>
+                    <button class="button button-primary submit-button" type="submit">Publicar</button>
+                </form>
+            </section>
+        </aside>
+        <section class="feed">
+            <div class="feed-heading"><div><span class="eyebrow">O que está acontecendo</span><h2>Publicações</h2></div><span class="feed-count">{{ posts|length }} no feed</span></div>
+            {% for post in posts %}
+                <article class="post-card">
+                    <header class="post-header">
+                        <div class="avatar">{{ post.autor[0]|upper }}</div>
+                        <div><h3>{{ post.autor }}</h3><p class="muted">Compartilhou uma imagem</p></div>
+                    </header>
+                    <img src="{{ post.imagem }}" alt="Publicação de {{ post.autor }}" class="post-image">
+                    <div class="post-content">
+                        <div class="post-reactions"><span class="reaction-icon">♥</span><strong>{{ post.curtidas or 0 }}</strong><span class="muted">curtidas</span></div>
+                        <form action="/perfil" method="POST" class="like-form">
+                            <input type="hidden" name="acao" value="curtir">
+                            <input type="hidden" name="post_id" value="{{ post.id }}">
+                            <button class="button button-outline" type="submit"><span aria-hidden="true">♡</span> Curtir</button>
+                        </form>
+                        <div class="comments">
+                            <h4>Comentários</h4>
+                            {% if post.comentarios %}
+                                <ul class="comment-list">{% for comentario in post.comentarios %}<li>{{ comentario }}</li>{% endfor %}</ul>
+                            {% else %}<p class="muted empty-comments">Seja a primeira pessoa a comentar.</p>{% endif %}
+                        </div>
+                        <form action="/perfil" method="POST" class="comment-form">
+                            <input type="hidden" name="acao" value="comentar">
+                            <input type="hidden" name="post_id" value="{{ post.id }}">
+                            <label class="sr-only" for="comentario-{{ post.id }}">Escreva um comentário</label>
+                            <input id="comentario-{{ post.id }}" type="text" name="comentario" maxlength="1000" placeholder="Escreva um comentário..." required>
+                            <button type="submit" aria-label="Enviar comentário">Enviar</button>
+                        </form>
+                    </div>
+                </article>
+            {% else %}
+                <div class="empty-feed"><div class="empty-icon">✦</div><h3>Seu feed está esperando por você</h3><p>Quando alguém publicar uma imagem, ela aparecerá aqui.</p></div>
+            {% endfor %}
+        </section>
+    </main>
+</body>
+</html>
