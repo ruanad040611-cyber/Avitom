@@ -28,6 +28,22 @@
                         <div><strong>{{ seguidores or 0 }}</strong><span>Seguidores</span></div>
                         <div><strong>{{ seguindo or 0 }}</strong><span>Seguindo</span></div>
                     </div>
+                    {% if not is_owner %}
+                        {% if esta_logado %}
+                            <form action="{{ url_for('seguir_usuario', nome=nome_user) }}" method="post" class="follow-form">
+                                {% if esta_seguindo %}
+                                    <input type="hidden" name="acao" value="deixar_de_seguir">
+                                    <button class="button button-outline" type="submit">Parar de seguir</button>
+                                {% else %}
+                                    <input type="hidden" name="acao" value="seguir">
+                                    <button class="button button-primary" type="submit">Seguir</button>
+                                {% endif %}
+                            </form>
+                        {% else %}
+                            <a class="button button-primary follow-button" href="/login">Entre para seguir</a>
+                        {% endif %}
+                    {% endif %}
+                    <a class="button button-outline relations-button" href="{{ url_for('relacoes_usuario', nome=nome_user) }}">S&amp;S</a>
                 </div>
             </section>
             {% if is_owner %}<section class="upload-card">

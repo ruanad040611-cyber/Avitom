@@ -114,6 +114,21 @@ button, .button { -webkit-tap-highlight-color: transparent; }
 .stats-row div + div { border-left: 1px solid var(--line); }
 .stats-row strong { color: var(--navy); font: 700 18px 'Manrope', sans-serif; }
 .stats-row span { color: var(--slate); font-size: 11px; }
+.follow-form { margin-top: 16px; }
+.follow-form .button, .follow-button, .relations-button { width: 100%; }
+.relations-button { margin-top: 10px; }
+.relations-page { width: min(1000px, calc(100% - 48px)); margin: 42px auto 70px; }
+.relations-page > h1 { margin: 0 0 6px; color: var(--navy); font: 800 30px 'Manrope', sans-serif; }
+.relations-page > p { margin: 0 0 24px; }
+.relations-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.relations-card { min-width: 0; padding: 22px; border: 1px solid var(--line); border-radius: 13px; background: var(--white); box-shadow: var(--shadow); }
+.relations-card h2 { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 17px; color: var(--navy); font: 700 18px 'Manrope', sans-serif; }
+.relations-card h2 span { color: var(--slate); font: 600 13px 'DM Sans', sans-serif; }
+.relations-card ul { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.relations-card li a { display: flex; align-items: center; gap: 10px; min-width: 0; color: var(--blue); font-weight: 600; overflow-wrap: anywhere; }
+.relations-card li a:hover { color: #098C94; }
+.relations-card li .avatar { width: 34px; height: 34px; }
+.relations-card > .muted { margin: 0; font-size: 14px; }
 .upload-card { padding: 21px; }
 .upload-card h2 { margin: 0 0 7px; color: var(--navy); font: 700 15px 'Manrope', sans-serif; }
 .upload-card > p { margin: 0 0 18px; font-size: 12px; line-height: 1.6; }
@@ -166,6 +181,8 @@ button, .button { -webkit-tap-highlight-color: transparent; }
     .profile-layout { grid-template-columns: 255px minmax(0, 1fr); gap: 18px; }
 }
 @media (max-width: 620px) {
+    .relations-grid { grid-template-columns: 1fr; }
+    .relations-page { width: calc(100% - 36px); margin-top: 28px; }
     .site-header, .profile-header { width: calc(100% - 36px); min-height: 70px; }
     .brand { font-size: 22px; }
     .brand-mark { width: 31px; height: 31px; }

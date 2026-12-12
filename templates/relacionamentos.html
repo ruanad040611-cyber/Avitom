@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#20364C">
+    <title>Seguidores e seguindo de {{ nome_user }} | Avitom</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}">
+</head>
+<body class="profile-page">
+    <header class="site-header profile-header">
+        <a class="brand" href="/"><span class="brand-mark">A</span>avitom</a>
+        <nav class="header-actions" aria-label="Navegação principal">
+            <a class="button button-quiet" href="{{ url_for('usuario', nome=nome_user) }}">Voltar ao perfil</a>
+            {% if esta_logado %}<a class="button button-quiet" href="{{ url_for('logout') }}">Sair</a>{% endif %}
+        </nav>
+    </header>
+    <main class="relations-page">
+        <h1>Seguidores e seguindo</h1>
+        <p class="muted">Listas de {{ nome_user }}</p>
+        <div class="relations-grid">
+            <section class="relations-card">
+                <h2>Seguidores <span>{{ seguidores|length }}</span></h2>
+                {% if seguidores %}
+                    <ul>{% for nome in seguidores %}<li><a href="{{ url_for('usuario', nome=nome) }}"><span class="avatar">{{ nome[0]|upper }}</span>{{ nome }}</a></li>{% endfor %}</ul>
+                {% else %}<p class="muted">Ninguém segue {{ nome_user }} ainda.</p>{% endif %}
+            </section>
+            <section class="relations-card">
+                <h2>Seguindo <span>{{ seguindo|length }}</span></h2>
+                {% if seguindo %}
+                    <ul>{% for nome in seguindo %}<li><a href="{{ url_for('usuario', nome=nome) }}"><span class="avatar">{{ nome[0]|upper }}</span>{{ nome }}</a></li>{% endfor %}</ul>
+                {% else %}<p class="muted">{{ nome_user }} ainda não segue ninguém.</p>{% endif %}
+            </section>
+        </div>
+    </main>
+</body>
+</html>

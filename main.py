@@ -52,10 +52,18 @@ async def pagina_usuario(request: Request, nome: str):
         raise HTTPException(status_code=404, detail="Usuário não encontrado")
 
     usuario_id, nome_usuario = usuario_encontrado
-    cursor.execute("SELECT SUM(seguidores) FROM funcoes WHERE usuario_id = %s", (usuario_id,))
+    cursor.execute("SELECT COUNT(*) FROM relacionamentos WHERE seguido_id = %s", (usuario_id,))
     resultado_seguidores = cursor.fetchone()
-    cursor.execute("SELECT SUM(seguindo) FROM funcoes WHERE usuario_id = %s", (usuario_id,))
+    cursor.execute("SELECT COUNT(*) FROM relacionamentos WHERE seguidor_id = %s", (usuario_id,))
     resultado_seguindo = cursor.fetchone()
+    esta_seguindo = False
+    seguidor_id = request.session.get("id")
+    if seguidor_id and seguidor_id != usuario_id:
+        cursor.execute(
+            "SELECT 1 FROM relacionamentos WHERE seguidor_id = %s AND seguido_id = %s",
+            (seguidor_id, usuario_id),
+        )
+        esta_seguindo = cursor.fetchone() is not None
     cursor.execute(
         "SELECT posts.id_posts, usuarios.nome, posts.nome_arquivo, posts.curtidas, posts.comentarios "
         "FROM posts JOIN usuarios ON usuarios.id = posts.usuario_id "
@@ -81,8 +89,70 @@ async def pagina_usuario(request: Request, nome: str):
             "seguindo": resultado_seguindo[0],
             "is_owner": request.session.get("id") == usuario_id,
             "esta_logado": bool(request.session.get("id")),
+            "esta_seguindo": esta_seguindo,
         },
     )
+
+@app.get("/usuario/{nome}/relacoes", name="relacoes_usuario")
+async def relacoes_usuario(request: Request, nome: str):
+    cursor.execute("SELECT id, nome FROM usuarios WHERE nome = %s", (nome,))
+    usuario = cursor.fetchone()
+    if not usuario:
+        raise HTTPException(status_code=404, detail="Usuário não encontrado")
+    usuario_id, nome_usuario = usuario
+
+    cursor.execute(
+        "SELECT usuarios.nome FROM relacionamentos "
+        "JOIN usuarios ON usuarios.id = relacionamentos.seguidor_id "
+        "WHERE relacionamentos.seguido_id = %s ORDER BY usuarios.nome",
+        (usuario_id,),
+    )
+    seguidores = [linha[0] for linha in cursor.fetchall()]
+    cursor.execute(
+        "SELECT usuarios.nome FROM relacionamentos "
+        "JOIN usuarios ON usuarios.id = relacionamentos.seguido_id "
+        "WHERE relacionamentos.seguidor_id = %s ORDER BY usuarios.nome",
+        (usuario_id,),
+    )
+    seguindo = [linha[0] for linha in cursor.fetchall()]
+    return templates.TemplateResponse(
+        request=request,
+        name="relacionamentos.html",
+        context={
+            "nome_user": nome_usuario,
+            "seguidores": seguidores,
+            "seguindo": seguindo,
+            "esta_logado": bool(request.session.get("id")),
+        },
+    )
+
+@app.post("/usuario/{nome}/seguir", name="seguir_usuario")
+async def seguir_usuario(request: Request, nome: str):
+    seguidor_id = request.session.get("id")
+    if not seguidor_id:
+        return RedirectResponse(url=request.url_for("login"), status_code=303)
+
+    cursor.execute("SELECT id FROM usuarios WHERE nome = %s", (nome,))
+    usuario_encontrado = cursor.fetchone()
+    if not usuario_encontrado:
+        raise HTTPException(status_code=404, detail="Usuário não encontrado")
+
+    seguido_id = usuario_encontrado[0]
+    if seguidor_id != seguido_id:
+        formulario = await request.form()
+        acao = formulario.get("acao")
+        if acao == "seguir":
+            cursor.execute(
+                "INSERT IGNORE INTO relacionamentos (seguidor_id, seguido_id) VALUES (%s, %s)",
+                (seguidor_id, seguido_id),
+            )
+        elif acao == "deixar_de_seguir":
+            cursor.execute(
+                "DELETE FROM relacionamentos WHERE seguidor_id = %s AND seguido_id = %s",
+                (seguidor_id, seguido_id),
+            )
+        conexao.commit()
+    return RedirectResponse(url=request.url_for("usuario", nome=nome), status_code=303)
 
 @app.get("/logout", name="logout")
 async def logout(request: Request):
@@ -196,9 +266,9 @@ async def perfil(request: Request, arquivo: UploadFile | None = File(None)):
                     conexao.commit()
         return RedirectResponse(url=request.url_for("perfil"), status_code=303)
 
-    cursor.execute("SELECT SUM(seguidores) FROM funcoes WHERE usuario_id = %s", (usuario_id,))
+    cursor.execute("SELECT COUNT(*) FROM relacionamentos WHERE seguido_id = %s", (usuario_id,))
     resultado_seguidores = cursor.fetchone()
-    cursor.execute("SELECT SUM(seguindo) FROM funcoes WHERE usuario_id = %s", (usuario_id,))
+    cursor.execute("SELECT COUNT(*) FROM relacionamentos WHERE seguidor_id = %s", (usuario_id,))
     resultado_seguindo = cursor.fetchone()
     cursor.execute(
         "SELECT posts.id_posts, usuarios.nome, posts.nome_arquivo, posts.curtidas, posts.comentarios "
@@ -224,6 +294,7 @@ async def perfil(request: Request, arquivo: UploadFile | None = File(None)):
                 "seguindo": resultado_seguindo[0],
                 "is_owner": True,
                 "esta_logado": True,
+                "esta_seguindo": False,
             },
     )
 
