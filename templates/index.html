@@ -41,7 +41,7 @@
                     <h2>Resultados para “{{ nome_pesquisa }}”</h2>
                     {% if resultados_pesquisa %}
                         <ul>
-                            {% for nome in resultados_pesquisa %}<li><a href="{{ url_for('usuario', nome=nome) }}">{{ nome }}</a></li>{% endfor %}
+                            {% for pessoa in resultados_pesquisa %}<li><a class="search-person" href="{{ url_for('usuario', nome=pessoa.nome) }}"><span class="avatar">{% if pessoa.foto %}<img src="{{ pessoa.foto }}" alt="">{% else %}{{ pessoa.nome[0]|upper }}{% endif %}</span>{{ pessoa.nome }}</a></li>{% endfor %}
                         </ul>
                     {% else %}
                         <p>Nenhuma pessoa encontrada.</p>
@@ -66,19 +66,23 @@
             {% for post in posts_seguindo %}
                 <article class="post-card">
                     <header class="post-header">
-                        <div class="avatar">{{ post.autor[0]|upper }}</div>
+                        <div class="avatar">{% if post.foto_perfil %}<img src="{{ post.foto_perfil }}" alt="">{% else %}{{ post.autor[0]|upper }}{% endif %}</div>
                         <div><h3><a href="{{ url_for('usuario', nome=post.autor) }}">{{ post.autor }}</a></h3><p class="muted">Compartilhou uma imagem</p></div>
                     </header>
                     <img src="{{ post.imagem }}" alt="Publicação de {{ post.autor }}" class="post-image">
                     <div class="post-content">
                         <div class="post-reactions"><span class="reaction-icon">♥</span><strong>{{ post.curtidas or 0 }}</strong><span class="muted">curtidas</span></div>
                         <form action="{{ url_for('acao_feed') }}" method="post" class="like-form">
-                            <input type="hidden" name="acao" value="curtir">
+                            <input type="hidden" name="acao" value="{{ 'tirar_curtida' if post.curtido else 'curtir' }}">
                             <input type="hidden" name="post_id" value="{{ post.id }}">
-                            <button class="button button-outline" type="submit"><span aria-hidden="true">♡</span> Curtir</button>
+                            {% if post.curtido %}
+                                <button class="button button-outline" type="submit">♥ Tirar curtida</button>
+                            {% else %}
+                                <button class="button button-outline" type="submit"><span aria-hidden="true">♡</span> Curtir</button>
+                            {% endif %}
                         </form>
                         {% if post.comentarios %}
-                            <div class="home-post-comments"><h4>Comentários</h4><ul class="comment-list">{% for comentario in post.comentarios[-3:] %}<li>{{ comentario }}</li>{% endfor %}</ul></div>
+                            <div class="home-post-comments"><h4>Comentários</h4><ul class="comment-list">{% for comentario in post.comentarios[-3:] %}<li><span>{{ comentario.texto }}</span>{% if comentario.pode_excluir %}<form action="{{ url_for('acao_feed') }}" method="post" class="comment-delete-form"><input type="hidden" name="acao" value="excluir_comentario"><input type="hidden" name="post_id" value="{{ post.id }}"><input type="hidden" name="comentario_id" value="{{ comentario.indice }}"><button type="submit">Excluir</button></form>{% endif %}</li>{% endfor %}</ul></div>
                         {% endif %}
                         <form action="{{ url_for('acao_feed') }}" method="post" class="comment-form">
                             <input type="hidden" name="acao" value="comentar">

@@ -13,7 +13,7 @@
         <nav class="header-actions" aria-label="Navegação principal">
             <a class="button button-quiet" href="/">Início</a>
             {% if esta_logado %}<a class="button button-quiet" href="{{ url_for('logout') }}">Sair</a>{% endif %}
-            <span class="user-chip"><span class="avatar">{{ nome_user[0]|upper if nome_user else 'A' }}</span>{{ nome_user }}</span>
+            <span class="user-chip"><span class="avatar">{% if foto_perfil %}<img src="{{ foto_perfil }}" alt="">{% else %}{{ nome_user[0]|upper if nome_user else 'A' }}{% endif %}</span>{{ nome_user }}</span>
         </nav>
     </header>
     <main class="profile-layout">
@@ -21,7 +21,7 @@
             <section class="profile-card">
                 <div class="profile-cover"></div>
                 <div class="profile-info">
-                    <div class="profile-avatar">{{ nome_user[0]|upper if nome_user else 'A' }}</div>
+                    <div class="profile-avatar">{% if foto_perfil %}<img src="{{ foto_perfil }}" alt="Foto de perfil de {{ nome_user }}">{% else %}{{ nome_user[0]|upper if nome_user else 'A' }}{% endif %}</div>
                     <h1>{{ nome_user }}</h1>
                     <p class="muted">Sua comunidade começa aqui.</p>
                     <div class="stats-row">
@@ -47,7 +47,14 @@
                 </div>
             </section>
             {% if is_owner %}<section class="upload-card">
-                <h2>Compartilhe um momento</h2>
+                <h2>Foto de perfil</h2>
+                <p class="muted">Escolha uma imagem para seu avatar.</p>
+                <form action="{{ url_for('alterar_foto_perfil') }}" method="POST" enctype="multipart/form-data" class="profile-photo-form">
+                    <label class="file-picker" for="foto-perfil"><span aria-hidden="true">＋</span><span>Escolher nova foto</span></label>
+                    <input id="foto-perfil" type="file" name="foto_perfil" accept="image/jpeg,image/png,image/gif,image/webp" required>
+                    <button class="button button-primary submit-button" type="submit">Atualizar foto</button>
+                </form>
+                <h2 class="publish-heading">Compartilhe um momento</h2>
                 <p class="muted">Publique uma imagem para sua comunidade.</p>
                 <form action="/perfil" method="POST" enctype="multipart/form-data" class="upload-form">
                     <label class="file-picker" for="arquivo"><span aria-hidden="true">＋</span><span>Escolher uma imagem</span></label>
@@ -61,21 +68,25 @@
             {% for post in posts %}
                 <article class="post-card">
                     <header class="post-header">
-                        <div class="avatar">{{ post.autor[0]|upper }}</div>
+                        <div class="avatar">{% if foto_perfil %}<img src="{{ foto_perfil }}" alt="">{% else %}{{ post.autor[0]|upper }}{% endif %}</div>
                         <div><h3>{{ post.autor }}</h3><p class="muted">Compartilhou uma imagem</p></div>
                     </header>
                     <img src="{{ post.imagem }}" alt="Publicação de {{ post.autor }}" class="post-image">
                     <div class="post-content">
                         <div class="post-reactions"><span class="reaction-icon">♥</span><strong>{{ post.curtidas or 0 }}</strong><span class="muted">curtidas</span></div>
                         <form action="/perfil" method="POST" class="like-form">
-                            <input type="hidden" name="acao" value="curtir">
+                            <input type="hidden" name="acao" value="{{ 'tirar_curtida' if post.curtido else 'curtir' }}">
                             <input type="hidden" name="post_id" value="{{ post.id }}">
-                            <button class="button button-outline" type="submit"><span aria-hidden="true">♡</span> Curtir</button>
+                            {% if post.curtido %}
+                                <button class="button button-outline" type="submit">♥ Tirar curtida</button>
+                            {% else %}
+                                <button class="button button-outline" type="submit"><span aria-hidden="true">♡</span> Curtir</button>
+                            {% endif %}
                         </form>
                         <div class="comments">
                             <h4>Comentários</h4>
                             {% if post.comentarios %}
-                                <ul class="comment-list">{% for comentario in post.comentarios %}<li>{{ comentario }}</li>{% endfor %}</ul>
+                                <ul class="comment-list">{% for comentario in post.comentarios %}<li><span>{{ comentario.texto }}</span>{% if comentario.pode_excluir %}<form action="/perfil" method="post" class="comment-delete-form"><input type="hidden" name="acao" value="excluir_comentario"><input type="hidden" name="post_id" value="{{ post.id }}"><input type="hidden" name="comentario_id" value="{{ comentario.indice }}"><button type="submit">Excluir</button></form>{% endif %}</li>{% endfor %}</ul>
                             {% else %}<p class="muted empty-comments">Seja a primeira pessoa a comentar.</p>{% endif %}
                         </div>
                         <form action="/perfil" method="POST" class="comment-form">

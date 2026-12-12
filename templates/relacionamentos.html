@@ -22,13 +22,13 @@
             <section class="relations-card">
                 <h2>Seguidores <span>{{ seguidores|length }}</span></h2>
                 {% if seguidores %}
-                    <ul>{% for nome in seguidores %}<li><a href="{{ url_for('usuario', nome=nome) }}"><span class="avatar">{{ nome[0]|upper }}</span>{{ nome }}</a></li>{% endfor %}</ul>
+                    <ul>{% for pessoa in seguidores %}<li><a href="{{ url_for('usuario', nome=pessoa.nome) }}"><span class="avatar">{% if pessoa.foto %}<img src="{{ pessoa.foto }}" alt="">{% else %}{{ pessoa.nome[0]|upper }}{% endif %}</span>{{ pessoa.nome }}</a></li>{% endfor %}</ul>
                 {% else %}<p class="muted">Ninguém segue {{ nome_user }} ainda.</p>{% endif %}
             </section>
             <section class="relations-card">
                 <h2>Seguindo <span>{{ seguindo|length }}</span></h2>
                 {% if seguindo %}
-                    <ul>{% for nome in seguindo %}<li><a href="{{ url_for('usuario', nome=nome) }}"><span class="avatar">{{ nome[0]|upper }}</span>{{ nome }}</a></li>{% endfor %}</ul>
+                    <ul>{% for pessoa in seguindo %}<li><a href="{{ url_for('usuario', nome=pessoa.nome) }}"><span class="avatar">{% if pessoa.foto %}<img src="{{ pessoa.foto }}" alt="">{% else %}{{ pessoa.nome[0]|upper }}{% endif %}</span>{{ pessoa.nome }}</a></li>{% endfor %}</ul>
                 {% else %}<p class="muted">{{ nome_user }} ainda não segue ninguém.</p>{% endif %}
             </section>
         </div>

@@ -59,6 +59,8 @@ button, .button { -webkit-tap-highlight-color: transparent; }
 .search-results li + li { margin-top: 5px; }
 .search-results a { color: var(--blue); font-weight: 700; }
 .search-results a:hover { color: #098C94; text-decoration: underline; }
+.search-results .search-person { display: inline-flex; align-items: center; gap: 8px; }
+.search-person .avatar { width: 30px; height: 30px; font-size: 12px; }
 .hero-art { min-height: 440px; position: relative; display: grid; place-items: center; }
 .art-orbit { position: absolute; border: 1px solid rgba(32, 199, 208, .23); border-radius: 50%; }
 .orbit-one { width: 390px; height: 390px; }
@@ -107,12 +109,13 @@ button, .button { -webkit-tap-highlight-color: transparent; }
 .profile-header { width: min(1240px, calc(100% - 64px)); min-height: 76px; border-bottom: 1px solid var(--line); }
 .user-chip { display: inline-flex; align-items: center; gap: 9px; color: var(--blue); font-size: 13px; font-weight: 700; }
 .avatar { width: 37px; height: 37px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 50%; color: var(--navy); background: #BCEDEF; font: 700 14px 'Manrope', sans-serif; }
+.avatar img, .profile-avatar img { width: 100%; height: 100%; display: block; border-radius: inherit; object-fit: cover; }
 .profile-layout { width: min(1120px, calc(100% - 64px)); margin: 36px auto 70px; display: grid; grid-template-columns: 310px minmax(0, 1fr); align-items: start; gap: 28px; }
 .profile-sidebar { display: grid; gap: 18px; }
 .profile-card, .upload-card, .post-card, .empty-feed { overflow: hidden; border: 1px solid rgba(32, 54, 76, .07); border-radius: 13px; background: var(--white); box-shadow: 0 6px 24px rgba(32, 54, 76, .045); }
 .profile-cover { height: 95px; background: linear-gradient(120deg, var(--navy), var(--blue) 67%, #20AEB7); }
 .profile-info { position: relative; padding: 0 23px 23px; text-align: center; }
-.profile-avatar { width: 68px; height: 68px; display: grid; place-items: center; margin: -34px auto 11px; position: relative; border: 4px solid var(--white); border-radius: 50%; color: var(--navy); background: var(--cyan); font: 800 25px 'Manrope', sans-serif; }
+.profile-avatar { width: 68px; height: 68px; display: grid; place-items: center; margin: -34px auto 11px; position: relative; overflow: hidden; border: 4px solid var(--white); border-radius: 50%; color: var(--navy); background: var(--cyan); font: 800 25px 'Manrope', sans-serif; }
 .profile-info h1 { margin: 0; color: var(--navy); font: 700 19px 'Manrope', sans-serif; overflow-wrap: anywhere; }
 .muted { color: var(--slate); }
 .profile-info > .muted { margin: 6px 0 20px; font-size: 12px; }
@@ -140,7 +143,9 @@ button, .button { -webkit-tap-highlight-color: transparent; }
 .upload-card h2 { margin: 0 0 7px; color: var(--navy); font: 700 15px 'Manrope', sans-serif; }
 .upload-card > p { margin: 0 0 18px; font-size: 12px; line-height: 1.6; }
 .upload-form { display: grid; gap: 12px; }
-.upload-form input[type=file] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; clip-path: inset(50%); }
+.profile-photo-form { display: grid; gap: 12px; margin-bottom: 24px; }
+.profile-photo-form input[type=file], .upload-form input[type=file] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; clip-path: inset(50%); }
+.upload-card .publish-heading { padding-top: 20px; border-top: 1px solid var(--line); }
 .file-picker { min-height: 74px; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px; border: 1px dashed #AFC5CC; border-radius: 8px; color: var(--blue); background: #F7FBFB; cursor: pointer; font-size: 12px; font-weight: 600; text-align: center; }
 .file-picker span:first-child { color: #0CAAB3; font-size: 19px; }
 .file-picker:hover { border-color: var(--cyan); background: #EFFBFB; }
@@ -161,10 +166,15 @@ button, .button { -webkit-tap-highlight-color: transparent; }
 .like-form { margin-top: 13px; }
 .button-outline { min-height: 35px; padding: 0 13px; border-color: #DCE3E6; color: var(--blue); background: var(--white); font-size: 12px; }
 .button-outline:hover { border-color: var(--cyan); color: #098C94; background: #F1FCFC; }
+.button-outline:disabled { border-color: #C8EEEE; color: #098C94; background: #F1FCFC; cursor: default; opacity: 1; }
 .comments { margin-top: 17px; padding-top: 15px; border-top: 1px solid var(--line); }
 .comments h4 { margin: 0 0 10px; color: var(--navy); font: 700 12px 'Manrope', sans-serif; }
 .comment-list { display: grid; gap: 8px; margin: 0 0 13px; padding: 0; list-style: none; }
-.comment-list li { color: var(--charcoal); font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+.comment-list li { display: flex; align-items: start; justify-content: space-between; gap: 10px; color: var(--charcoal); font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+.comment-list li > span { min-width: 0; flex: 1; }
+.comment-delete-form { flex: 0 0 auto; }
+.comment-delete-form button { padding: 2px 0; border: 0; color: var(--slate); background: transparent; cursor: pointer; font-size: 11px; }
+.comment-delete-form button:hover { color: #B33A3A; text-decoration: underline; }
 .empty-comments { margin: 0 0 13px; font-size: 12px; }
 .comment-form { display: flex; gap: 8px; }
 .comment-form input { min-width: 0; min-height: 39px; font-size: 12px; }
