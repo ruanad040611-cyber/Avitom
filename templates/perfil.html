@@ -12,6 +12,7 @@
         <a class="brand" href="/"><span class="brand-mark">A</span>avitom</a>
         <nav class="header-actions" aria-label="Navegação principal">
             <a class="button button-quiet" href="/">Início</a>
+            {% if esta_logado %}<a class="button button-quiet" href="{{ url_for('logout') }}">Sair</a>{% endif %}
             <span class="user-chip"><span class="avatar">{{ nome_user[0]|upper if nome_user else 'A' }}</span>{{ nome_user }}</span>
         </nav>
     </header>

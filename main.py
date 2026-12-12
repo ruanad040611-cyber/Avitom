@@ -25,9 +25,10 @@ app.mount("/static", StaticFiles(directory="static"), name="static")
 @app.api_route("/", methods=["GET", "POST"])
 
 async def home(request: Request):
+    esta_logado = bool(request.session.get("id"))
     nome_pesquisa = (request.query_params.get("nome") or "").strip()
     resultados_pesquisa = []
-    if nome_pesquisa:
+    if esta_logado and nome_pesquisa:
         cursor.execute(
             "SELECT nome FROM usuarios WHERE nome LIKE %s ORDER BY nome LIMIT 20",
             (f"%{nome_pesquisa}%",),
@@ -40,6 +41,7 @@ async def home(request: Request):
             "titulo": "Página inicial",
             "nome_pesquisa": nome_pesquisa,
             "resultados_pesquisa": resultados_pesquisa,
+            "esta_logado": esta_logado,
         },
     )
 @app.get("/usuario/{nome}", name="usuario")
@@ -78,8 +80,14 @@ async def pagina_usuario(request: Request, nome: str):
             "seguidores": resultado_seguidores[0],
             "seguindo": resultado_seguindo[0],
             "is_owner": request.session.get("id") == usuario_id,
+            "esta_logado": bool(request.session.get("id")),
         },
     )
+
+@app.get("/logout", name="logout")
+async def logout(request: Request):
+    request.session.clear()
+    return RedirectResponse(url=request.url_for("home"), status_code=303)
 
 @app.api_route("/cadastro", methods=["GET", "POST"])
 async def cadastra(request: Request):
@@ -215,6 +223,7 @@ async def perfil(request: Request, arquivo: UploadFile | None = File(None)):
                 "seguidores": resultado_seguidores[0],
                 "seguindo": resultado_seguindo[0],
                 "is_owner": True,
+                "esta_logado": True,
             },
     )
 
