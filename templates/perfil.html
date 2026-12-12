@@ -29,7 +29,7 @@
                     </div>
                 </div>
             </section>
-            <section class="upload-card">
+            {% if is_owner %}<section class="upload-card">
                 <h2>Compartilhe um momento</h2>
                 <p class="muted">Publique uma imagem para sua comunidade.</p>
                 <form action="/perfil" method="POST" enctype="multipart/form-data" class="upload-form">
@@ -37,7 +37,7 @@
                     <input id="arquivo" type="file" name="arquivo" accept="image/jpeg,image/png,image/gif,image/webp" required>
                     <button class="button button-primary submit-button" type="submit">Publicar</button>
                 </form>
-            </section>
+            </section>{% endif %}
         </aside>
         <section class="feed">
             <div class="feed-heading"><div><span class="eyebrow">O que está acontecendo</span><h2>Publicações</h2></div><span class="feed-count">{{ posts|length }} no feed</span></div>
@@ -71,7 +71,7 @@
                     </div>
                 </article>
             {% else %}
-                <div class="empty-feed"><div class="empty-icon">✦</div><h3>Seu feed está esperando por você</h3><p>Quando alguém publicar uma imagem, ela aparecerá aqui.</p></div>
+                <div class="empty-feed"><div class="empty-icon">✦</div><h3>Nenhuma publicação ainda</h3><p>As publicações de {{ nome_user }} aparecerão aqui.</p></div>
             {% endfor %}
         </section>
     </main>

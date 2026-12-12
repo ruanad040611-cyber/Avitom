@@ -24,6 +24,25 @@
                 <a class="button button-primary button-large" href="/cadastro">Começar agora <span aria-hidden="true">→</span></a>
                 <a class="text-link" href="/login">Já tenho uma conta</a>
             </div>
+            <form class="user-search" action="/" method="get" role="search">
+                <label for="nome-pesquisa">Encontrar pessoas</label>
+                <div class="user-search-controls">
+                    <input id="nome-pesquisa" type="search" name="nome" value="{{ nome_pesquisa }}" placeholder="Pesquise pelo nome" required>
+                    <button class="button button-primary" type="submit">Pesquisar</button>
+                </div>
+            </form>
+            {% if nome_pesquisa %}
+                <section class="search-results" aria-live="polite">
+                    <h2>Resultados para “{{ nome_pesquisa }}”</h2>
+                    {% if resultados_pesquisa %}
+                        <ul>
+                            {% for nome in resultados_pesquisa %}<li><a href="{{ url_for('usuario', nome=nome) }}">{{ nome }}</a></li>{% endfor %}
+                        </ul>
+                    {% else %}
+                        <p>Nenhuma pessoa encontrada.</p>
+                    {% endif %}
+                </section>
+            {% endif %}
         </div>
         <div class="hero-art" aria-hidden="true">
             <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div>

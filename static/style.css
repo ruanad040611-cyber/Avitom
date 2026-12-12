@@ -47,6 +47,18 @@ button, .button { -webkit-tap-highlight-color: transparent; }
 .hero h1 span { color: var(--blue); }
 .hero-copy > p { max-width: 475px; margin: 0; color: var(--slate); font-size: 17px; line-height: 1.75; }
 .hero-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 25px; margin-top: 32px; }
+.user-search { max-width: 475px; margin-top: 30px; }
+.user-search label { display: block; margin-bottom: 9px; color: var(--navy); font-size: 13px; font-weight: 700; }
+.user-search-controls { display: flex; gap: 9px; }
+.user-search input { min-width: 0; flex: 1; min-height: 44px; padding: 0 13px; border: 1px solid var(--line); border-radius: 9px; color: var(--charcoal); background: var(--white); outline: none; }
+.user-search input:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(32, 199, 208, .14); }
+.search-results { max-width: 475px; margin-top: 18px; padding: 15px 17px; border: 1px solid var(--line); border-radius: 10px; background: var(--white); }
+.search-results h2 { margin: 0 0 10px; color: var(--navy); font-size: 14px; }
+.search-results p, .search-results ul { margin: 0; color: var(--slate); font-size: 14px; }
+.search-results ul { padding-left: 20px; }
+.search-results li + li { margin-top: 5px; }
+.search-results a { color: var(--blue); font-weight: 700; }
+.search-results a:hover { color: #098C94; text-decoration: underline; }
 .hero-art { min-height: 440px; position: relative; display: grid; place-items: center; }
 .art-orbit { position: absolute; border: 1px solid rgba(32, 199, 208, .23); border-radius: 50%; }
 .orbit-one { width: 390px; height: 390px; }

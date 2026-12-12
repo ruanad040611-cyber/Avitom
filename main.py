@@ -1,4 +1,4 @@
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Request, HTTPException
 from fastapi.templating import Jinja2Templates
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import RedirectResponse
@@ -25,14 +25,63 @@ app.mount("/static", StaticFiles(directory="static"), name="static")
 @app.api_route("/", methods=["GET", "POST"])
 
 async def home(request: Request):
+    nome_pesquisa = (request.query_params.get("nome") or "").strip()
+    resultados_pesquisa = []
+    if nome_pesquisa:
+        cursor.execute(
+            "SELECT nome FROM usuarios WHERE nome LIKE %s ORDER BY nome LIMIT 20",
+            (f"%{nome_pesquisa}%",),
+        )
+        resultados_pesquisa = [linha[0] for linha in cursor.fetchall()]
     return templates.TemplateResponse(
     request=request,
     name="index.html",
         context={
             "titulo": "Hello World",
-            "mensagem": "FastAPI"
+            "mensagem": "FastAPI",
+            "nome_pesquisa": nome_pesquisa,
+            "resultados_pesquisa": resultados_pesquisa,
         },
     )
+@app.get("/usuario/{nome}", name="usuario")
+async def pagina_usuario(request: Request, nome: str):
+    cursor.execute("SELECT id, nome FROM usuarios WHERE nome = %s", (nome,))
+    usuario_encontrado = cursor.fetchone()
+    if not usuario_encontrado:
+        raise HTTPException(status_code=404, detail="Usuário não encontrado")
+
+    usuario_id, nome_usuario = usuario_encontrado
+    cursor.execute("SELECT SUM(seguidores) FROM funcoes WHERE usuario_id = %s", (usuario_id,))
+    resultado_seguidores = cursor.fetchone()
+    cursor.execute("SELECT SUM(seguindo) FROM funcoes WHERE usuario_id = %s", (usuario_id,))
+    resultado_seguindo = cursor.fetchone()
+    cursor.execute(
+        "SELECT posts.id_posts, usuarios.nome, posts.nome_arquivo, posts.curtidas, posts.comentarios "
+        "FROM posts JOIN usuarios ON usuarios.id = posts.usuario_id "
+        "WHERE usuarios.id = %s ORDER BY posts.id_posts DESC",
+        (usuario_id,),
+    )
+    posts = []
+    for post_id, autor, nome_arquivo, curtidas, comentarios in cursor.fetchall():
+        posts.append({
+            "id": post_id,
+            "autor": autor,
+            "imagem": f"/static/{autor}/{nome_arquivo}",
+            "curtidas": curtidas,
+            "comentarios": (comentarios or "").splitlines(),
+        })
+    return templates.TemplateResponse(
+        request=request,
+        name="perfil.html",
+        context={
+            "posts": posts,
+            "nome_user": nome_usuario,
+            "seguidores": resultado_seguidores[0],
+            "seguindo": resultado_seguindo[0],
+            "is_owner": request.session.get("id") == usuario_id,
+        },
+    )
+
 @app.api_route("/cadastro", methods=["GET", "POST"])
 async def cadastra(request: Request):
     nome = None
@@ -165,7 +214,8 @@ async def perfil(request: Request, arquivo: UploadFile | None = File(None)):
                 "posts": posts,
                 "nome_user": usuario,
                 "seguidores": resultado_seguidores[0],
-                "seguindo": resultado_seguindo[0]
+                "seguindo": resultado_seguindo[0],
+                "is_owner": True,
             },
     )
 
