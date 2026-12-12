@@ -11,7 +11,7 @@ from uuid import uuid4
 conexao = mysql.connector.connect(
     host="localhost",
     user="root",
-    password="Ruan0406@",
+    password="******",
     database="Avitom"
 )
 cursor = conexao.cursor()
