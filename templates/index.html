@@ -56,6 +56,45 @@
             <div class="art-bubble">✦</div>
         </div>
     </main>
+    {% if esta_logado %}
+    <section class="home-feed" aria-labelledby="home-feed-title">
+        <div class="feed-heading">
+            <div><span class="eyebrow">Seu círculo</span><h2 id="home-feed-title">Publicações de quem você segue</h2></div>
+            <span class="feed-count">{{ posts_seguindo|length }} publicações</span>
+        </div>
+        <div class="home-feed-list">
+            {% for post in posts_seguindo %}
+                <article class="post-card">
+                    <header class="post-header">
+                        <div class="avatar">{{ post.autor[0]|upper }}</div>
+                        <div><h3><a href="{{ url_for('usuario', nome=post.autor) }}">{{ post.autor }}</a></h3><p class="muted">Compartilhou uma imagem</p></div>
+                    </header>
+                    <img src="{{ post.imagem }}" alt="Publicação de {{ post.autor }}" class="post-image">
+                    <div class="post-content">
+                        <div class="post-reactions"><span class="reaction-icon">♥</span><strong>{{ post.curtidas or 0 }}</strong><span class="muted">curtidas</span></div>
+                        <form action="{{ url_for('acao_feed') }}" method="post" class="like-form">
+                            <input type="hidden" name="acao" value="curtir">
+                            <input type="hidden" name="post_id" value="{{ post.id }}">
+                            <button class="button button-outline" type="submit"><span aria-hidden="true">♡</span> Curtir</button>
+                        </form>
+                        {% if post.comentarios %}
+                            <div class="home-post-comments"><h4>Comentários</h4><ul class="comment-list">{% for comentario in post.comentarios[-3:] %}<li>{{ comentario }}</li>{% endfor %}</ul></div>
+                        {% endif %}
+                        <form action="{{ url_for('acao_feed') }}" method="post" class="comment-form">
+                            <input type="hidden" name="acao" value="comentar">
+                            <input type="hidden" name="post_id" value="{{ post.id }}">
+                            <label class="sr-only" for="comentario-feed-{{ post.id }}">Escreva um comentário</label>
+                            <input id="comentario-feed-{{ post.id }}" type="text" name="comentario" maxlength="1000" placeholder="Escreva um comentário..." required>
+                            <button type="submit" aria-label="Enviar comentário">Enviar</button>
+                        </form>
+                    </div>
+                </article>
+            {% else %}
+                <div class="empty-feed"><div class="empty-icon">✦</div><h3>Seu feed está esperando por você</h3><p>Quando você ou alguém que segue publicar uma imagem, ela aparecerá aqui. Pesquise pessoas e siga os perfis que deseja acompanhar.</p></div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
     <footer class="site-footer"><span>Avitom</span><span>Compartilhe o que importa.</span></footer>
 </body>
 </html>

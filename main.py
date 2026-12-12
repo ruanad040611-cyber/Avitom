@@ -26,14 +26,34 @@ app.mount("/static", StaticFiles(directory="static"), name="static")
 
 async def home(request: Request):
     esta_logado = bool(request.session.get("id"))
+    usuario_id = request.session.get("id")
     nome_pesquisa = (request.query_params.get("nome") or "").strip()
     resultados_pesquisa = []
+    posts_seguindo = []
     if esta_logado and nome_pesquisa:
         cursor.execute(
             "SELECT nome FROM usuarios WHERE nome LIKE %s ORDER BY nome LIMIT 20",
             (f"%{nome_pesquisa}%",),
         )
         resultados_pesquisa = [linha[0] for linha in cursor.fetchall()]
+    if esta_logado:
+        cursor.execute(
+            "SELECT posts.id_posts, usuarios.nome, posts.nome_arquivo, posts.curtidas, posts.comentarios "
+            "FROM posts JOIN usuarios ON usuarios.id = posts.usuario_id "
+            "WHERE posts.usuario_id = %s "
+            "OR posts.usuario_id IN ("
+            "SELECT seguido_id FROM relacionamentos WHERE seguidor_id = %s) "
+            "ORDER BY posts.id_posts DESC LIMIT 50",
+            (usuario_id, usuario_id),
+        )
+        for post_id, autor, nome_arquivo, curtidas, comentarios in cursor.fetchall():
+            posts_seguindo.append({
+                "id": post_id,
+                "autor": autor,
+                "imagem": f"/static/{autor}/{nome_arquivo}",
+                "curtidas": curtidas,
+                "comentarios": (comentarios or "").splitlines(),
+            })
     return templates.TemplateResponse(
     request=request,
     name="index.html",
@@ -42,8 +62,44 @@ async def home(request: Request):
             "nome_pesquisa": nome_pesquisa,
             "resultados_pesquisa": resultados_pesquisa,
             "esta_logado": esta_logado,
+            "posts_seguindo": posts_seguindo,
         },
     )
+
+@app.post("/feed/acao", name="acao_feed")
+async def acao_feed(request: Request):
+    usuario = request.session.get("usuario")
+    if not request.session.get("id"):
+        return RedirectResponse(url=request.url_for("login"), status_code=303)
+
+    formulario = await request.form()
+    acao = formulario.get("acao")
+    post_id = formulario.get("post_id")
+    if post_id and post_id.isdigit():
+        post_id = int(post_id)
+        if acao == "curtir":
+            cursor.execute(
+                "UPDATE posts SET curtidas = curtidas + 1 WHERE id_posts = %s",
+                (post_id,),
+            )
+            conexao.commit()
+        elif acao == "comentar":
+            comentario = (formulario.get("comentario") or "").strip()
+            if comentario:
+                cursor.execute("SELECT comentarios FROM posts WHERE id_posts = %s", (post_id,))
+                post = cursor.fetchone()
+                if post:
+                    comentario = comentario.replace("\r", " ").replace("\n", " ")
+                    novo_comentario = f"{usuario}: {comentario}"
+                    comentarios = post[0] or ""
+                    comentarios = f"{comentarios}\n{novo_comentario}" if comentarios else novo_comentario
+                    cursor.execute(
+                        "UPDATE posts SET comentarios = %s WHERE id_posts = %s",
+                        (comentarios, post_id),
+                    )
+                    conexao.commit()
+    return RedirectResponse(url=request.url_for("home"), status_code=303)
+
 @app.get("/usuario/{nome}", name="usuario")
 async def pagina_usuario(request: Request, nome: str):
     cursor.execute("SELECT id, nome FROM usuarios WHERE nome = %s", (nome,))
@@ -272,7 +328,9 @@ async def perfil(request: Request, arquivo: UploadFile | None = File(None)):
     resultado_seguindo = cursor.fetchone()
     cursor.execute(
         "SELECT posts.id_posts, usuarios.nome, posts.nome_arquivo, posts.curtidas, posts.comentarios "
-        "FROM posts JOIN usuarios ON usuarios.id = posts.usuario_id ORDER BY posts.id_posts DESC"
+        "FROM posts JOIN usuarios ON usuarios.id = posts.usuario_id "
+        "WHERE posts.usuario_id = %s ORDER BY posts.id_posts DESC",
+        (usuario_id,),
     )
     posts = []
     for post_id, autor, nome_arquivo, curtidas, comentarios in cursor.fetchall():
