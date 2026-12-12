@@ -37,8 +37,7 @@ async def home(request: Request):
     request=request,
     name="index.html",
         context={
-            "titulo": "Hello World",
-            "mensagem": "FastAPI",
+            "titulo": "Página inicial",
             "nome_pesquisa": nome_pesquisa,
             "resultados_pesquisa": resultados_pesquisa,
         },
